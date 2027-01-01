@@ -1,3 +1,4 @@
+using GameNest_BackEnd.DTOs;
 using GameNest_BackEnd.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -76,6 +77,22 @@ public class GameNestDbContext : DbContext
         modelBuilder.Entity<UserGame>()
             .ToTable(t => t.HasCheckConstraint("CK_UserGames_Status", "\"Status\" IN ('Planned', 'Playing', 'Completed', 'Dropped', 'OnHold')"));
 
+        // Review → User, Game. One review per user and game.
+        modelBuilder.Entity<Review>(e =>
+        {
+            e.Property(r => r.Text).HasMaxLength(SaveReviewDto.TextMaxLength);
+            e.HasIndex(r => new { r.UserId, r.GameId }).IsUnique();
+            e.ToTable(t => t.HasCheckConstraint("CK_Reviews_Rating", "\"Rating\" BETWEEN 1 AND 5"));
+            e.HasOne(r => r.User)
+                .WithMany(u => u.Reviews)
+                .HasForeignKey(r => r.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(r => r.Game)
+                .WithMany(g => g.Reviews)
+                .HasForeignKey(r => r.GameId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
         modelBuilder.Entity<GameSubmission>()
             .ToTable(t =>
             {
@@ -143,6 +160,8 @@ public class GameNestDbContext : DbContext
     public DbSet<Game> Games { get; set; }
 
     public DbSet<UserGame> UserGames { get; set; }
+
+    public DbSet<Review> Reviews { get; set; }
 
     public DbSet<GameSubmission> GameSubmissions { get; set; }
     public DbSet<GameTitle> GameTitles { get; set; }

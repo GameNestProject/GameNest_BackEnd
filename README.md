@@ -15,6 +15,7 @@ REST API for **GameNest** — a web application for browsing a video game catalo
 - JWT authentication (HS256, configurable lifetime, 30 days by default) and BCrypt password hashing
 - Role-based authorization (`User`, `Admin`); the role is re-read from the database on every request, so promotions apply immediately
 - Game catalog, game titles and versions
+- Game reviews with 1–5 star ratings; average ratings in the catalog
 - Personal library (status, purchased flag) and user-created games
 - Game submissions with admin moderation (approve, reject, edit pending)
 - User profile and privacy settings
@@ -89,6 +90,9 @@ Interactive documentation is available in Swagger UI when running in Development
 | Catalog | `GET /api/Games`, `GET /api/Games/{id}` | public |
 | | `GET /api/GameTitles/{id}/versions` | public |
 | | `POST /api/Games`, `PUT /api/Games/{id}`, `DELETE /api/Games/{id}` (archives) | Admin |
+| Reviews | `GET /api/Games/{gameId}/reviews?page=1&pageSize=20` | public; authors with a private profile are anonymous |
+| | `GET/PUT/DELETE /api/Games/{gameId}/reviews/mine` (`{"rating": 1-5, "text": "..."}`) | signed in (own review) |
+| | `DELETE /api/Reviews/{id}` | Admin |
 | Library | `GET /api/Library`, `POST/PUT/DELETE /api/Library/{gameId}` | signed in |
 | My games | `GET/POST /api/UserGames`, `GET/PUT/DELETE /api/UserGames/{id}` | signed in (own records only) |
 | Profile | `GET/PUT /api/Profile` | signed in |
@@ -118,7 +122,7 @@ All variables (JWT, Resend, feature switches, rate limits): [docs/configuration.
  
 ```
 GameNest_BackEnd/
-├── Controllers/    # API endpoints (Auth, Games, GameTitles, Library, Profile, Submissions, UserGames)
+├── Controllers/    # API endpoints (Auth, Games, GameTitles, Library, Profile, Reviews, Submissions, UserGames)
 ├── Data/           # GameNestDbContext
 ├── DTOs/           # Request/response models and validation
 ├── Migrations/     # EF Core migrations (do not edit or delete)
