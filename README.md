@@ -18,7 +18,7 @@ REST API for **GameNest** — a web application for browsing a video game catalo
 - Game reviews with 1–5 star ratings; average ratings in the catalog
 - Personal library (status, purchased flag) and user-created games
 - Game submissions with admin moderation (approve, reject, edit pending)
-- User profile and privacy settings
+- Public user profiles with stats, reviews and (opt-in) library; privacy settings
 - Rate limiting on authentication endpoints
 - Health check endpoint; Swagger UI in Development
 ## Tech Stack
@@ -96,7 +96,8 @@ Interactive documentation is available in Swagger UI when running in Development
 | Library | `GET /api/Library`, `POST/PUT/DELETE /api/Library/{gameId}` | signed in |
 | My games | `GET/POST /api/UserGames`, `GET/PUT/DELETE /api/UserGames/{id}` | signed in (own records only) |
 | Profile | `GET/PUT /api/Profile` | signed in |
-| | `GET /api/Profile/{username}` | public (only if the profile is public) |
+| | `GET /api/Profile/{username}` (avatar, review and library stats), `GET /api/Profile/{username}/reviews?page=1&pageSize=20` | public (only if the profile is public) |
+| | `GET /api/Profile/{username}/library` | public (only if the library is public too; off by default) |
 | | `GET/PUT /api/Profile/privacy` | signed in |
 | Submissions | `POST /api/Submissions`, `GET /api/Submissions/mine`, `GET /api/Submissions/{id}`, `PUT/DELETE /api/Submissions/{id}` | signed in (own pending submissions) |
 | | `GET /api/Submissions`, `PUT /api/Submissions/{id}/approve`, `PUT /api/Submissions/{id}/reject` | Admin |
