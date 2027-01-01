@@ -21,7 +21,9 @@ public class User
     public DateTime? EmailConfirmationTokenExpiresAt { get; set; }
 
     public bool IsProfilePublic { get; set; } = true;
-    public bool IsLibraryPublic { get; set; } = true;
+
+    /// <summary>Off until the user turns it on: a library is only shown to others with its owner's choice.</summary>
+    public bool IsLibraryPublic { get; set; }
 
     public ICollection<UserGame> UserGames { get; set; } = new List<UserGame>();
 
