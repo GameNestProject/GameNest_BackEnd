@@ -25,6 +25,8 @@ public class User
 
     public ICollection<UserGame> UserGames { get; set; } = new List<UserGame>();
 
+    public ICollection<Review> Reviews { get; set; } = new List<Review>();
+
     public ICollection<GameSubmission> GameSubmissions { get; set; } = new List<GameSubmission>();
     public ICollection<UserCreatedGame> UserCreatedGames { get; set; } = new List<UserCreatedGame>();
     public ICollection<ExternalLogin> ExternalLogins { get; set; } = new List<ExternalLogin>();

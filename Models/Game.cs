@@ -23,6 +23,8 @@ public class Game
 
     public ICollection<UserGame> UserGames { get; set; } = new List<UserGame>();
 
+    public ICollection<Review> Reviews { get; set; } = new List<Review>();
+
     public ICollection<GameSubmission> GameSubmissions { get; set; } = new List<GameSubmission>();
     public GameTitle? GameTitle { get; set; }
 }

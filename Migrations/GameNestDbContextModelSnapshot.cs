@@ -202,6 +202,47 @@ namespace GameNest_BackEnd.Migrations
                     b.ToTable("GameTitles");
                 });
 
+            modelBuilder.Entity("GameNest_BackEnd.Models.Review", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("GameId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GameId");
+
+                    b.HasIndex("UserId", "GameId")
+                        .IsUnique();
+
+                    b.ToTable("Reviews", t =>
+                        {
+                            t.HasCheckConstraint("CK_Reviews_Rating", "\"Rating\" BETWEEN 1 AND 5");
+                        });
+                });
+
             modelBuilder.Entity("GameNest_BackEnd.Models.User", b =>
                 {
                     b.Property<int>("Id")
@@ -376,6 +417,25 @@ namespace GameNest_BackEnd.Migrations
                     b.Navigation("SubmittedByUser");
                 });
 
+            modelBuilder.Entity("GameNest_BackEnd.Models.Review", b =>
+                {
+                    b.HasOne("GameNest_BackEnd.Models.Game", "Game")
+                        .WithMany("Reviews")
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GameNest_BackEnd.Models.User", "User")
+                        .WithMany("Reviews")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Game");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("GameNest_BackEnd.Models.UserCreatedGame", b =>
                 {
                     b.HasOne("GameNest_BackEnd.Models.User", "User")
@@ -410,6 +470,8 @@ namespace GameNest_BackEnd.Migrations
                 {
                     b.Navigation("GameSubmissions");
 
+                    b.Navigation("Reviews");
+
                     b.Navigation("UserGames");
                 });
 
@@ -423,6 +485,8 @@ namespace GameNest_BackEnd.Migrations
                     b.Navigation("ExternalLogins");
 
                     b.Navigation("GameSubmissions");
+
+                    b.Navigation("Reviews");
 
                     b.Navigation("UserCreatedGames");
 

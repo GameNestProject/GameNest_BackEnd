@@ -5,12 +5,16 @@ namespace GameNest_BackEnd.DTOs;
 // Response models: controllers never return EF entities, so navigation properties
 // cannot leak into responses or create serialization cycles.
 
+/// <summary><c>Rating</c> is filled in by GET /api/Games and GET /api/Games/{id}; elsewhere it is null (not loaded).</summary>
 public record GameResponse(
     int Id, string Title, string Description, string CoverUrl, string TrailerUrl,
-    string Developer, string Publisher, DateTime? ReleaseDate, int? GameTitleId, bool IsArchived)
+    string Developer, string Publisher, DateTime? ReleaseDate, int? GameTitleId, bool IsArchived,
+    GameRatingResponse? Rating = null)
 {
-    public static GameResponse From(Game g) =>
-        new(g.Id, g.Title, g.Description, g.CoverUrl, g.TrailerUrl, g.Developer, g.Publisher, g.ReleaseDate, g.GameTitleId, g.IsArchived);
+    public static GameResponse From(Game g) => From(g, null);
+
+    public static GameResponse From(Game g, GameRatingResponse? rating) =>
+        new(g.Id, g.Title, g.Description, g.CoverUrl, g.TrailerUrl, g.Developer, g.Publisher, g.ReleaseDate, g.GameTitleId, g.IsArchived, rating);
 }
 
 public record LibraryItemResponse(int Id, int UserId, int GameId, string Status, bool Purchased, GameResponse? Game)
